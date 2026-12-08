@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#96FADC</color>
+    <item name="launcher_art" type="mipmap">@mipmap/ic_launcher_bitmap</item>
+    <item name="ic_launcher" type="mipmap">@mipmap/ic_launcher_bitmap</item>
+</resources>
