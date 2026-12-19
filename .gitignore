@@ -22,3 +22,7 @@ signing.properties
 *.log
 Thumbs.db
 .DS_Store
+
+# Internal work notes (kept local only)
+docs/beta-release-signing-status.md
+docs/github-release-plan.md
