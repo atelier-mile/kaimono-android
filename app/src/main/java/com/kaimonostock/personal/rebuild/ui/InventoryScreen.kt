@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -59,21 +60,27 @@ fun InventoryScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFF7F7F2))
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        // タイトルは幅いっぱいに1行で表示し、設定と買うものの数は下の行に置く（文字が大きくても崩れないように）
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
                 Text("くらしのストック", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6A806E))
-                Text("おうちの在庫", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E3427))
+                Text(
+                    "おうちの在庫",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF1E3427),
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedButton(
@@ -89,11 +96,20 @@ fun InventoryScreen(
                     colors = CardDefaults.cardColors(containerColor = Color(0xFFE7F0E7))
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .widthIn(min = 84.dp)
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text("$missingCount", fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF376545))
-                        Text("買うもの", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF54725B))
+                        Text(
+                            "買うもの",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF54725B),
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                 }
             }
@@ -289,29 +305,26 @@ fun InventoryScreen(
                 }
             }
         } else {
+            // 画面全体がスクロールするため、一覧は高さを固定せず、すべて並べて表示する
             if (twoColumns) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    items(visibleItems, key = { it.id }) { item ->
-                        InventoryItemCard(
-                            item = item,
-                            isAdvanced = isAdvanced,
-                            onToggleStock = { onToggleStock(item.id) },
-                            onEdit = { onEditItem(item) }
-                        )
+                visibleItems.chunked(2).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { item ->
+                            Box(modifier = Modifier.weight(1f)) {
+                                InventoryItemCard(
+                                    item = item,
+                                    isAdvanced = isAdvanced,
+                                    onToggleStock = { onToggleStock(item.id) },
+                                    onEdit = { onEditItem(item) }
+                                )
+                            }
+                        }
+                        if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(9.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    items(visibleItems.size, key = { visibleItems[it].id }) { index ->
-                        val item = visibleItems[index]
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    visibleItems.forEach { item ->
                         InventoryItemCard(
                             item = item,
                             isAdvanced = isAdvanced,
