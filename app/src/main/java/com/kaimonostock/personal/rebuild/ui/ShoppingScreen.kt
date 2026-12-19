@@ -2,8 +2,8 @@ package com.kaimonostock.personal.rebuild.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -48,19 +48,29 @@ fun ShoppingScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFF7F7F2))
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        // タイトルは1行で表示し、設定ボタンは下の行に置く（文字が大きくても崩れないように）
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
                 Text("お買い物のときに", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6A806E))
-                Text("買うものリスト", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E3427))
+                Text(
+                    "買うものリスト",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF1E3427),
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
             OutlinedButton(
                 onClick = onOpenSettings,
                 shape = RoundedCornerShape(13.dp),
@@ -68,6 +78,7 @@ fun ShoppingScreen(
                 border = null
             ) {
                 Text("⚙ 設定", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF315B40))
+            }
             }
         }
         Text("在庫がない品物をカテゴリーごとに表示します。", fontSize = 13.sp, color = Color(0xFF748076))
@@ -147,14 +158,12 @@ fun ShoppingScreen(
                 }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            // 画面全体がスクロールするため、一覧は高さを固定せず、すべて並べて表示する
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 categoryOrder.forEach { category ->
                     val categoryItems = missingItems.filter { it.category == category }
                     if (categoryItems.isNotEmpty()) {
-                        item(key = "category_header_${category.name}") {
+                        run {
                             val theme = categoryColorMap[category]!!
                             Card(
                                 shape = RoundedCornerShape(12.dp),
@@ -173,7 +182,7 @@ fun ShoppingScreen(
                             }
                         }
 
-                        items(categoryItems, key = { it.id }) { item ->
+                        categoryItems.forEach { item ->
                             ShoppingItemCard(
                                 item = item,
                                 isAdvanced = isAdvanced,
