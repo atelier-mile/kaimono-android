@@ -315,7 +315,8 @@ fun InventoryScreen(
                                     item = item,
                                     isAdvanced = isAdvanced,
                                     onToggleStock = { onToggleStock(item.id) },
-                                    onEdit = { onEditItem(item) }
+                                    onEdit = { onEditItem(item) },
+                                    compact = true
                                 )
                             }
                         }
@@ -346,12 +347,93 @@ fun InventoryScreen(
     }
 }
 
+/**
+ * 2列表示用のカード内容。幅が半分しかないため、名前・カテゴリー・ボタンを縦に並べる。
+ */
+@Composable
+private fun CompactInventoryContent(
+    item: InventoryItem,
+    isAdvanced: Boolean,
+    onToggleStock: () -> Unit,
+    onEdit: () -> Unit
+) {
+    val theme = categoryColorMap[item.category]!!
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (!item.icon.isNullOrBlank()) {
+                Text(item.icon, fontSize = 20.sp)
+            }
+            Text(item.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF27382B))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(
+                modifier = Modifier
+                    .background(theme.background, RoundedCornerShape(8.dp))
+                    .border(1.dp, theme.border, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
+            ) {
+                Text(item.category.displayName, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = theme.text)
+            }
+            if (isAdvanced) {
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFFF4F1E8), RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Text(item.frequency.displayName, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7B7662))
+                }
+            }
+        }
+        if (isAdvanced && item.estimatedPrice != null) {
+            Text("目安：${item.estimatedPrice}円", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF315B40))
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            OutlinedButton(
+                onClick = onEdit,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(11.dp),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFF0F2ED)),
+                border = null,
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
+            ) {
+                Text("変更", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF59685B), maxLines = 1)
+            }
+            Button(
+                onClick = onToggleStock,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (item.inStock) Color(0xFFEAF2EA) else Color(0xFFFFF0E9),
+                    contentColor = if (item.inStock) Color(0xFF3B7048) else Color(0xFFB65B36)
+                ),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    if (item.inStock) "✓ あり" else "＋ 買う",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun InventoryItemCard(
     item: InventoryItem,
     isAdvanced: Boolean,
     onToggleStock: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    compact: Boolean = false
 ) {
     val theme = categoryColorMap[item.category]!!
 
@@ -361,6 +443,9 @@ fun InventoryItemCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFECEFE8)),
         modifier = Modifier.fillMaxWidth()
     ) {
+        if (compact) {
+            CompactInventoryContent(item, isAdvanced, onToggleStock, onEdit)
+        } else
         Row(
             modifier = Modifier.padding(13.dp),
             verticalAlignment = Alignment.CenterVertically,
