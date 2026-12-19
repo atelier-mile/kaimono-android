@@ -240,7 +240,7 @@ fun InventoryScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                val frequencyChoices = listOf("すべて", "いつも買う", "たまに買う", "一度だけ")
+                val frequencyChoices = listOf("すべて", "いつも買う", "たまに買う")
                 frequencyChoices.forEach { freqName ->
                     val isSelected = selectedFrequency == freqName
                     Button(
