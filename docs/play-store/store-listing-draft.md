@@ -5,7 +5,7 @@
 ## 基本情報
 
 - アプリ名（30文字以内）: くらしのストック
-- アプリID: com.kaimonostock.personal.rebuild
+- アプリID: com.ateliermile.kurashinostock
 - カテゴリ（案）: ライフスタイル（または ショッピング）
 - 対象年齢: 未決定
 - 連絡先メールアドレス（Play Consoleに入力する欄）: 【ここにアドレスを入力】

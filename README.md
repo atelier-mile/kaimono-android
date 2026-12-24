@@ -6,4 +6,4 @@ Atelier MILEが開発するAndroid向けの在庫・買い物管理アプリで�
 
 ## Android Studioで開く
 
-このフォルダーをAndroid Studioで開き、Android端末またはエミュレーターを選んで実行します。試作版のアプリIDは `com.kaimonostock.personal.rebuild` です。
+このフォルダーをAndroid Studioで開き、Android端末またはエミュレーターを選んで実行します。アプリIDは `com.ateliermile.kurashinostock` です。

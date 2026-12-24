@@ -22,7 +22,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.kaimonostock.personal.rebuild"
+        applicationId = "com.ateliermile.kurashinostock"
         minSdk = 24
         targetSdk = 36
         versionCode = 2
