@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -20,6 +21,8 @@ import com.kaimonostock.personal.rebuild.appearance.AppearanceSettings
 import com.kaimonostock.personal.rebuild.appearance.DisplaySize
 import com.kaimonostock.personal.rebuild.appearance.TextSize
 import com.kaimonostock.personal.rebuild.inventory.AppMode
+
+private const val PRIVACY_POLICY_URL = "https://atelier-mile.github.io/kurashi-no-stock/privacy/"
 
 @Composable
 fun ModeSettingsModal(
@@ -33,6 +36,8 @@ fun ModeSettingsModal(
     onColumnsChange: (Int) -> Unit
 ) {
     if (!visible) return
+
+    val uriHandler = LocalUriHandler.current
 
     Dialog(onDismissRequest = onClose) {
         AppearanceScale(settings) {
@@ -225,6 +230,15 @@ fun ModeSettingsModal(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                TextButton(
+                    onClick = {
+                        // ブラウザーがない端末でもアプリが止まらないようにする
+                        runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("プライバシーポリシー", color = Color(0xFF315B40), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
                 TextButton(
                     onClick = onClose,
                     modifier = Modifier.fillMaxWidth()
