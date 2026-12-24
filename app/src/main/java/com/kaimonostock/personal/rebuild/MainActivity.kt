@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import com.kaimonostock.personal.rebuild.inventory.InventoryItem
 import com.kaimonostock.personal.rebuild.inventory.InventoryViewModel
 import com.kaimonostock.personal.rebuild.ui.AppTabsScreen
+import com.kaimonostock.personal.rebuild.ui.AppearanceScale
 import com.kaimonostock.personal.rebuild.ui.ItemFormModal
 import com.kaimonostock.personal.rebuild.ui.ModeSettingsModal
 
@@ -33,30 +34,38 @@ class MainActivity : ComponentActivity() {
                     var isFormVisible by remember { mutableStateOf(false) }
                     var editingItem by remember { mutableStateOf<InventoryItem?>(null) }
 
-                    AppTabsScreen(
-                        uiState = uiState,
-                        onOpenSettings = { isSettingsVisible = true },
-                        onToggleStock = { viewModel.toggleStock(it) },
-                        onAddItem = {
-                            editingItem = null
-                            isFormVisible = true
-                        },
-                        onEditItem = { item ->
-                            editingItem = item
-                            isFormVisible = true
-                        },
-                        onRemoveItem = { viewModel.removeItem(it) }
-                    )
+                    AppearanceScale(uiState.appearance) {
+                        AppTabsScreen(
+                            uiState = uiState,
+                            onOpenSettings = { isSettingsVisible = true },
+                            onToggleStock = { viewModel.toggleStock(it) },
+                            onAddItem = {
+                                editingItem = null
+                                isFormVisible = true
+                            },
+                            onEditItem = { item ->
+                                editingItem = item
+                                isFormVisible = true
+                            },
+                            onRemoveItem = { viewModel.removeItem(it) }
+                        )
+                    }
 
                     ItemFormModal(
                         visible = isFormVisible,
                         item = editingItem,
                         mode = uiState.mode,
+                        appearance = uiState.appearance,
                         onClose = {
                             isFormVisible = false
                             editingItem = null
                         },
-                        onSave = { name, category, frequency, estimatedPrice, icon ->
+                        onDelete = { itemId ->
+                            viewModel.removeItem(itemId)
+                            isFormVisible = false
+                            editingItem = null
+                        },
+                        onSave = { name, category, frequency, estimatedPrice, icon, inStock ->
                             val currentEditing = editingItem
                             if (currentEditing != null) {
                                 viewModel.updateItem(
@@ -73,7 +82,8 @@ class MainActivity : ComponentActivity() {
                                     category = category,
                                     frequency = frequency,
                                     estimatedPrice = estimatedPrice,
-                                    icon = icon
+                                    icon = icon,
+                                    inStock = inStock
                                 )
                             }
                             isFormVisible = false

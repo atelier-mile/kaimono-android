@@ -19,6 +19,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.kaimonostock.personal.rebuild.appearance.AppearanceSettings
 import com.kaimonostock.personal.rebuild.inventory.*
 
 @Composable
@@ -26,8 +27,10 @@ fun ItemFormModal(
     visible: Boolean,
     item: InventoryItem?,
     mode: AppMode,
+    appearance: AppearanceSettings,
     onClose: () -> Unit,
-    onSave: (name: String, category: ItemCategory, frequency: ShoppingFrequency, estimatedPrice: Long?, icon: String?) -> Unit
+    onDelete: (itemId: String) -> Unit,
+    onSave: (name: String, category: ItemCategory, frequency: ShoppingFrequency, estimatedPrice: Long?, icon: String?, inStock: Boolean) -> Unit
 ) {
     if (!visible) return
 
@@ -37,10 +40,15 @@ fun ItemFormModal(
     var estimatedPriceStr by remember { mutableStateOf(item?.estimatedPrice?.toString() ?: "") }
     var selectedIcon by remember { mutableStateOf(item?.icon ?: "") }
 
+    // 新しく追加するときだけ選ぶ。追加後は一覧の「あり／買う」ボタンで切り替える
+    var inStock by remember { mutableStateOf(item?.inStock ?: true) }
+    var isDeleteConfirmVisible by remember { mutableStateOf(false) }
+
     var nameError by remember { mutableStateOf("") }
     var priceError by remember { mutableStateOf("") }
 
     Dialog(onDismissRequest = onClose) {
+        AppearanceScale(appearance) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -110,6 +118,7 @@ fun ItemFormModal(
                             onClick = { category = choice },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (isSelected) theme.accent else theme.background,
                                 contentColor = if (isSelected) Color.White else theme.text
@@ -118,6 +127,33 @@ fun ItemFormModal(
                             Text(choice.displayName, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
+                }
+
+                // Stock choice (new item only)
+                if (item == null) {
+                    Text("いま家にありますか？", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF24392B))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(true to "✓ あり", false to "＋ 買う").forEach { (choice, label) ->
+                            val isSelected = inStock == choice
+                            Button(
+                                onClick = { inStock = choice },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(14.dp),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (isSelected) Color(0xFF315B40) else Color.White,
+                                    contentColor = if (isSelected) Color.White else Color(0xFF6D786E)
+                                ),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, if (isSelected) Color(0xFF315B40) else Color(0xFFDDE3D9))
+                            ) {
+                                Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    Text("「買う」を選ぶと、買うものリストに入ります。", fontSize = 12.sp, color = Color(0xFF667368))
                 }
 
                 // Icon choice (optional)
@@ -130,7 +166,8 @@ fun ItemFormModal(
                         val isSelected = selectedIcon == icon
                         Box(
                             modifier = Modifier
-                                .size(42.dp)
+                                .weight(1f)
+                                .height(42.dp)
                                 .background(
                                     color = if (isSelected) Color(0xFFEAF2EA) else Color.White,
                                     shape = RoundedCornerShape(12.dp)
@@ -157,7 +194,8 @@ fun ItemFormModal(
                         val isSelected = selectedIcon == icon
                         Box(
                             modifier = Modifier
-                                .size(42.dp)
+                                .weight(1f)
+                                .height(42.dp)
                                 .background(
                                     color = if (isSelected) Color(0xFFEAF2EA) else Color.White,
                                     shape = RoundedCornerShape(12.dp)
@@ -190,6 +228,7 @@ fun ItemFormModal(
                                 onClick = { frequency = choice },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (isSelected) Color(0xFFE7F0E7) else Color.White,
                                     contentColor = if (isSelected) Color(0xFF315B40) else Color(0xFF6D786E)
@@ -252,7 +291,8 @@ fun ItemFormModal(
                                 category,
                                 if (mode == AppMode.ADVANCED) frequency else (item?.frequency ?: ShoppingFrequency.ALWAYS),
                                 if (mode == AppMode.ADVANCED) parsedPrice else item?.estimatedPrice,
-                                selectedIcon.ifBlank { null }
+                                selectedIcon.ifBlank { null },
+                                inStock
                             )
                         },
                         modifier = Modifier.weight(1f),
@@ -260,6 +300,76 @@ fun ItemFormModal(
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF315B40))
                     ) {
                         Text("保存する", color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                // Delete (existing item only)
+                if (item != null) {
+                    TextButton(
+                        onClick = { isDeleteConfirmVisible = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("この品物を削除", color = Color(0xFFB3261E), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        }
+    }
+
+    if (item != null && isDeleteConfirmVisible) {
+        DeleteConfirmDialog(
+            itemName = item.name,
+            appearance = appearance,
+            onCancel = { isDeleteConfirmVisible = false },
+            onConfirm = { onDelete(item.id) }
+        )
+    }
+}
+
+@Composable
+private fun DeleteConfirmDialog(
+    itemName: String,
+    appearance: AppearanceSettings,
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    Dialog(onDismissRequest = onCancel) {
+        AppearanceScale(appearance) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .padding(20.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text("「${itemName}」を削除しますか？", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E3427))
+                    Text("一覧からなくなり、元には戻せません。", fontSize = 13.sp, color = Color(0xFF667368))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onCancel,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                        ) {
+                            Text("やめる", color = Color(0xFF536357))
+                        }
+                        Button(
+                            onClick = onConfirm,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB3261E))
+                        ) {
+                            Text("削除する", color = Color.White, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }

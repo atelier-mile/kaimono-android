@@ -26,14 +26,14 @@ class InventoryRepository(private val dao: InventoryItemDao) {
         preferencesRepository.setInitialSamplesInserted(true)
     }
 
-    suspend fun addItem(item: OmitIdAndStock) {
+    suspend fun addItem(item: NewItem) {
         val newId = "${System.currentTimeMillis()}-${(100000..999999).random()}"
         val newItem = InventoryItem(
             id = newId,
             name = item.name,
             category = item.category,
             frequency = item.frequency,
-            inStock = true,
+            inStock = item.inStock,
             estimatedPrice = item.estimatedPrice,
             icon = item.icon
         )
@@ -68,11 +68,12 @@ class InventoryRepository(private val dao: InventoryItemDao) {
         dao.deleteItemById(itemId)
     }
 
-    data class OmitIdAndStock(
+    data class NewItem(
         val name: String,
         val category: ItemCategory,
         val frequency: ShoppingFrequency,
         val estimatedPrice: Long? = null,
-        val icon: String? = null
+        val icon: String? = null,
+        val inStock: Boolean = true
     )
 }

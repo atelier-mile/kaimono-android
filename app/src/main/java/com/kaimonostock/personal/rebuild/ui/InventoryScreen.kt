@@ -47,10 +47,13 @@ fun InventoryScreen(
     val twoColumns = appearance.inventoryColumns == 2
     val focusManager = LocalFocusManager.current
 
-    val visibleItems = remember(items, selectedCategory, selectedFrequency, shoppingOnly, searchQuery) {
+    // 頻度の絞り込みはアドバンスモードだけの機能。シンプルモードでは効かせない
+    val activeFrequency = if (isAdvanced) selectedFrequency else "すべて"
+
+    val visibleItems = remember(items, selectedCategory, activeFrequency, shoppingOnly, searchQuery) {
         items.filter { item ->
             val matchesCategory = selectedCategory == "すべて" || item.category.displayName == selectedCategory
-            val matchesFrequency = selectedFrequency == "すべて" || item.frequency.displayName == selectedFrequency
+            val matchesFrequency = activeFrequency == "すべて" || item.frequency.displayName == activeFrequency
             val matchesStock = !shoppingOnly || !item.inStock
             matchesCategory && matchesFrequency && matchesStock && matchesItemName(item.name, searchQuery)
         }
@@ -247,6 +250,7 @@ fun InventoryScreen(
                         onClick = { selectedFrequency = freqName },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isSelected) Color(0xFFE7F0E7) else Color.White,
                             contentColor = if (isSelected) Color(0xFF315B40) else Color(0xFF6D786E)

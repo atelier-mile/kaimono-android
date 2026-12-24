@@ -66,16 +66,17 @@ class InventoryViewModel(application: Application) : AndroidViewModel(applicatio
         initialValue = InventoryUiState()
     )
 
-    fun addItem(name: String, category: ItemCategory, frequency: ShoppingFrequency, estimatedPrice: Long?, icon: String?) {
+    fun addItem(name: String, category: ItemCategory, frequency: ShoppingFrequency, estimatedPrice: Long?, icon: String?, inStock: Boolean) {
         if (!uiState.value.canSave) return
         viewModelScope.launch {
             inventoryRepository.addItem(
-                InventoryRepository.OmitIdAndStock(
+                InventoryRepository.NewItem(
                     name = name,
                     category = category,
                     frequency = frequency,
                     estimatedPrice = estimatedPrice,
-                    icon = icon
+                    icon = icon,
+                    inStock = inStock
                 )
             )
         }

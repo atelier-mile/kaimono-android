@@ -35,6 +35,7 @@ fun ModeSettingsModal(
     if (!visible) return
 
     Dialog(onDismissRequest = onClose) {
+        AppearanceScale(settings) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -231,6 +232,7 @@ fun ModeSettingsModal(
                     Text("閉じる", color = Color(0xFF536357), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
+        }
         }
     }
 }
